@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vista de lista: una fila por día -->
+    <record id="view_global_sales_report_list" model="ir.ui.view">
+        <field name="name">global.sales.report.list</field>
+        <field name="model">global.sales.report</field>
+        <field name="arch" type="xml">
+            <list string="Relación de Ventas" create="false" edit="false" delete="false">
+                <field name="date"/>
+                <field name="order_count" sum="Facturas"/>
+                <field name="refund_count" sum="Devoluciones"/>
+                <field name="sales_ves" sum="Ventas (VES)"/>
+                <field name="cost_ves" sum="Costos (VES)"/>
+                <field name="profit_ves" sum="Utilidad (VES)"/>
+                <field name="margin_percent" avg="Utilidad (%)"/>
+                <field name="sales_usd" sum="Ventas (USD)" optional="show"/>
+                <field name="cost_usd" sum="Costos (USD)" optional="hide"/>
+                <field name="profit_usd" sum="Utilidad (USD)" optional="show"/>
+                <field name="rate" avg="Tasa"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista de tabla dinámica (pivot) -->
+    <record id="view_global_sales_report_pivot" model="ir.ui.view">
+        <field name="name">global.sales.report.pivot</field>
+        <field name="model">global.sales.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Relación de Ventas">
+                <field name="date" type="row" interval="day"/>
+                <field name="sales_ves" type="measure"/>
+                <field name="cost_ves" type="measure"/>
+                <field name="profit_ves" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Vista de búsqueda / agrupación -->
+    <record id="view_global_sales_report_search" model="ir.ui.view">
+        <field name="name">global.sales.report.search</field>
+        <field name="model">global.sales.report</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Ventas">
+                <field name="date"/>
+                <separator/>
+                <group expand="1" string="Agrupar por">
+                    <filter string="Día" name="group_by_day"
+                            context="{'group_by': 'date:day'}"/>
+                    <filter string="Mes" name="group_by_month"
+                            context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción de ventana -->
+    <record id="action_global_sales_report" model="ir.actions.act_window">
+        <field name="name">Relación de Ventas</field>
+        <field name="res_model">global.sales.report</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="view_global_sales_report_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay datos de ventas para el período seleccionado.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menú bajo Punto de Venta -> Reportes (la fuente de datos es el POS) -->
+    <menuitem id="menu_global_sales_report"
+              name="Relación de Ventas"
+              parent="point_of_sale.menu_point_rep"
+              action="action_global_sales_report"
+              sequence="40"/>
+
+</odoo>

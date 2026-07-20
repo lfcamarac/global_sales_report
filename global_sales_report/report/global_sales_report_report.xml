@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Formato de papel horizontal: caben todas las columnas VES + USD -->
+    <record id="paperformat_global_sales_landscape" model="report.paperformat">
+        <field name="name">Relación de Ventas (Horizontal)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">6</field>
+        <field name="margin_right">6</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">8</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Acción de reporte: aparece en el botón "Imprimir" de la lista -->
+    <record id="action_report_global_sales" model="ir.actions.report">
+        <field name="name">Relación de Ventas</field>
+        <field name="model">global.sales.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">global_sales_report.report_global_sales</field>
+        <field name="report_file">global_sales_report.report_global_sales</field>
+        <field name="paperformat_id" ref="paperformat_global_sales_landscape"/>
+        <field name="binding_model_id" ref="model_global_sales_report"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Plantilla del PDF: una sola tabla con todos los días seleccionados -->
+    <template id="report_global_sales">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <t t-set="fechas" t-value="docs.mapped('date')"/>
+
+                    <h3 class="mb-1">Relación de Ventas</h3>
+                    <p t-if="fechas" class="text-muted mb-3" style="font-size:9px;">
+                        Período:
+                        <span t-esc="min(fechas)" t-options='{"widget": "date"}'/>
+                        &#8594;
+                        <span t-esc="max(fechas)" t-options='{"widget": "date"}'/>
+                        &#160;|&#160; Días: <span t-esc="len(docs)"/>
+                    </p>
+
+                    <table class="table table-sm table-bordered" style="font-size:8px; width:100%;">
+                        <thead>
+                            <tr style="background-color:#f0f0f0;">
+                                <th class="text-start">Fecha</th>
+                                <th class="text-end">Ventas (VES)</th>
+                                <th class="text-end">Costos (VES)</th>
+                                <th class="text-end">Utilidad (VES)</th>
+                                <th class="text-end">Utilidad (%)</th>
+                                <th class="text-end">Ventas (USD)</th>
+                                <th class="text-end">Utilidad (USD)</th>
+                                <th class="text-end">Tasa</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="doc">
+                                <td class="text-start"><span t-field="doc.date"/></td>
+                                <td class="text-end"><span t-field="doc.sales_ves"/></td>
+                                <td class="text-end"><span t-field="doc.cost_ves"/></td>
+                                <td class="text-end"><span t-field="doc.profit_ves"/></td>
+                                <td class="text-end"><span t-field="doc.margin_percent"/></td>
+                                <td class="text-end"><span t-field="doc.sales_usd"/></td>
+                                <td class="text-end"><span t-field="doc.profit_usd"/></td>
+                                <td class="text-end"><span t-field="doc.rate"/></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="font-weight:bold; background-color:#f0f0f0;">
+                                <td class="text-start">TOTAL</td>
+                                <td class="text-end"><span t-esc="sum(docs.mapped('sales_ves'))" t-options='{"widget": "float", "precision": 2}'/></td>
+                                <td class="text-end"><span t-esc="sum(docs.mapped('cost_ves'))" t-options='{"widget": "float", "precision": 2}'/></td>
+                                <td class="text-end"><span t-esc="sum(docs.mapped('profit_ves'))" t-options='{"widget": "float", "precision": 2}'/></td>
+                                <td class="text-end"/>
+                                <td class="text-end"><span t-esc="sum(docs.mapped('sales_usd'))" t-options='{"widget": "float", "precision": 2}'/></td>
+                                <td class="text-end"><span t-esc="sum(docs.mapped('profit_usd'))" t-options='{"widget": "float", "precision": 2}'/></td>
+                                <td class="text-end"/>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>
